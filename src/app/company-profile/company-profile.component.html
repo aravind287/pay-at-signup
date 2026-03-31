@@ -1,138 +1,8 @@
 <div class="flex h-screen bg-gray-50 overflow-hidden">
 
-  <!-- ONBOARDING STEP: TRADES & REGIONS -->
+  <!-- ONBOARDING OVERLAY -->
   @if (showOnboardingStep()) {
-    <div class="fixed inset-0 z-50 bg-white overflow-y-auto flex flex-col" role="dialog" aria-modal="true" aria-labelledby="onboarding-heading" (click)="closeDropdowns()">
-
-      <!-- Top bar -->
-      <div class="flex items-center justify-between px-8 py-4 border-b border-gray-100 flex-shrink-0">
-        <div class="flex items-center gap-2.5">
-          <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#00b89c"/>
-            <text x="20" y="26" text-anchor="middle" fill="white" font-size="14" font-weight="bold" font-family="sans-serif">P</text>
-          </svg>
-          <span class="text-lg font-bold" style="color: #1a2e35">planHub</span>
-        </div>
-        <span class="text-sm text-gray-400">Account setup</span>
-      </div>
-
-      <!-- Content -->
-      <div class="flex-1 flex flex-col items-center px-6 py-10">
-        <div class="w-full max-w-3xl">
-
-          <!-- Header -->
-          <div class="text-center mb-10">
-            <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(0,184,156,0.1)">
-              <svg class="w-7 h-7" style="color: #00b89c" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
-              </svg>
-            </div>
-            <h1 id="onboarding-heading" class="text-2xl font-bold mb-2" style="color: #1a2e35">Welcome — one last step</h1>
-            <p class="text-gray-500 max-w-lg mx-auto text-sm">Select your trades so General Contractors can find you. GCs search by trade when looking for subcontractors — accurate selections mean you show up in the right projects.</p>
-          </div>
-
-          <!-- Trades dropdowns -->
-          <div class="space-y-4 mb-10" (click)="$event.stopPropagation()">
-
-            <!-- Primary Trades -->
-            <div class="relative">
-              <!-- Trigger -->
-              <button type="button"
-                class="w-full relative border rounded-lg px-4 py-3 text-left transition-colors bg-white"
-                [style.border-color]="primaryDropdownOpen() || selectedPrimaryTrades().length > 0 ? '#00b89c' : '#d1d5db'"
-                (click)="togglePrimaryDropdown()"
-                [attr.aria-expanded]="primaryDropdownOpen()"
-                aria-haspopup="listbox">
-                <span class="absolute -top-2 left-3 bg-white px-1 text-xs font-medium transition-colors"
-                  [style.color]="primaryDropdownOpen() || selectedPrimaryTrades().length > 0 ? '#00b89c' : '#9ca3af'">
-                  Primary trades ({{ selectedPrimaryTrades().length }}) <span class="text-red-500">*</span>
-                </span>
-                <span class="text-sm" [class.text-gray-400]="selectedPrimaryTrades().length === 0" [class.text-gray-700]="selectedPrimaryTrades().length > 0">
-                  {{ selectedPrimaryTrades().length === 0 ? 'Select trades...' : selectedPrimaryTrades().length + ' trade' + (selectedPrimaryTrades().length > 1 ? 's' : '') + ' selected' }}
-                </span>
-                <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 transition-transform"
-                  [class.rotate-180]="primaryDropdownOpen()"
-                  fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </button>
-              <!-- Dropdown panel -->
-              @if (primaryDropdownOpen()) {
-                <div class="absolute top-full left-0 right-0 z-20 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-64 overflow-y-auto" role="listbox" aria-multiselectable="true">
-                  @for (trade of primaryTrades; track trade) {
-                    <label class="flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors hover:bg-gray-50"
-                      [class.bg-teal-50]="selectedPrimaryTrades().includes(trade)">
-                      <input type="checkbox"
-                        [checked]="selectedPrimaryTrades().includes(trade)"
-                        (change)="toggleTrade('primary', trade)"
-                        class="w-4 h-4 rounded accent-[#00b89c] flex-shrink-0">
-                      <span class="text-sm text-gray-700">{{ trade }}</span>
-                    </label>
-                  }
-                </div>
-              }
-            </div>
-
-            <!-- Secondary Trades -->
-            <div class="relative">
-              <!-- Trigger -->
-              <button type="button"
-                class="w-full relative border rounded-lg px-4 py-3 text-left transition-colors bg-white"
-                [style.border-color]="secondaryDropdownOpen() || selectedSecondaryTrades().length > 0 ? '#00b89c' : '#d1d5db'"
-                (click)="toggleSecondaryDropdown()"
-                [attr.aria-expanded]="secondaryDropdownOpen()"
-                aria-haspopup="listbox">
-                <span class="absolute -top-2 left-3 bg-white px-1 text-xs font-medium transition-colors"
-                  [style.color]="secondaryDropdownOpen() || selectedSecondaryTrades().length > 0 ? '#00b89c' : '#9ca3af'">
-                  Secondary trades ({{ selectedSecondaryTrades().length }})
-                  <span class="text-gray-300 font-normal ml-1">optional</span>
-                </span>
-                <span class="text-sm" [class.text-gray-400]="selectedSecondaryTrades().length === 0" [class.text-gray-700]="selectedSecondaryTrades().length > 0">
-                  {{ selectedSecondaryTrades().length === 0 ? 'Select trades...' : selectedSecondaryTrades().length + ' trade' + (selectedSecondaryTrades().length > 1 ? 's' : '') + ' selected' }}
-                </span>
-                <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 transition-transform"
-                  [class.rotate-180]="secondaryDropdownOpen()"
-                  fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
-                </svg>
-              </button>
-              <!-- Dropdown panel -->
-              @if (secondaryDropdownOpen()) {
-                <div class="absolute top-full left-0 right-0 z-20 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-64 overflow-y-auto" role="listbox" aria-multiselectable="true">
-                  @for (trade of secondaryTrades; track trade) {
-                    <label class="flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors hover:bg-gray-50"
-                      [class.bg-teal-50]="selectedSecondaryTrades().includes(trade)">
-                      <input type="checkbox"
-                        [checked]="selectedSecondaryTrades().includes(trade)"
-                        (change)="toggleTrade('secondary', trade)"
-                        class="w-4 h-4 rounded accent-[#00b89c] flex-shrink-0">
-                      <span class="text-sm text-gray-700">{{ trade }}</span>
-                    </label>
-                  }
-                </div>
-              }
-            </div>
-
-          </div>
-
-          <!-- CTA -->
-          <div class="flex flex-col items-center gap-2">
-            <button
-              (click)="completeOnboarding()"
-              [disabled]="!canComplete()"
-              class="w-full max-w-sm py-3.5 rounded-xl text-white font-semibold text-sm transition-all"
-              [style.background-color]="canComplete() ? '#00b89c' : '#d1d5db'"
-              [style.cursor]="canComplete() ? 'pointer' : 'not-allowed'">
-              Save &amp; Continue to Profile &rarr;
-            </button>
-            @if (!canComplete()) {
-              <p class="text-xs text-gray-400">Select at least one primary trade to continue</p>
-            }
-          </div>
-
-        </div>
-      </div>
-    </div>
+    <div class="fixed inset-0 z-40 bg-black/60" aria-hidden="true" (click)="closeDropdowns()"></div>
   }
 
   <!-- SIDEBAR -->
@@ -400,9 +270,23 @@
           </section>
 
           <!-- Trades and Regions -->
-          <section id="trades-section" class="bg-white rounded-2xl border border-gray-200 p-6">
-            <h2 class="text-base font-bold mb-1" style="color: #1a2e35">Trades and Regions</h2>
-            <p class="text-sm text-gray-500 mb-5">General contractors and Suppliers search by trades and regions when looking for Subcontractors. Make sure you are seen by selecting the right trades.</p>
+          <section id="trades-section" class="bg-white rounded-2xl border-2 p-6 transition-all"
+            [class.border-gray-200]="!showOnboardingStep()"
+            [style.border-color]="showOnboardingStep() ? '#00b89c' : ''"
+            [style.position]="showOnboardingStep() ? 'relative' : ''"
+            [style.z-index]="showOnboardingStep() ? '50' : ''">
+
+            <!-- Onboarding message -->
+            @if (showOnboardingStep()) {
+              <div class="mb-5 pb-5 border-b border-gray-100">
+                <p class="text-xs font-semibold uppercase tracking-wide mb-1" style="color: #00b89c">One last step</p>
+                <h2 class="text-base font-bold mb-1" style="color: #1a2e35">Select your trades</h2>
+                <p class="text-sm text-gray-500">GCs search by trade when looking for subcontractors. Accurate selections mean you show up in the right projects.</p>
+              </div>
+            } @else {
+              <h2 class="text-base font-bold mb-1" style="color: #1a2e35">Trades and Regions</h2>
+              <p class="text-sm text-gray-500 mb-5">General contractors and Suppliers search by trades and regions when looking for Subcontractors. Make sure you are seen by selecting the right trades.</p>
+            }
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" (click)="$event.stopPropagation()">
 
@@ -489,6 +373,23 @@
                 </div>
               }
             </div>
+
+            <!-- Onboarding CTA -->
+            @if (showOnboardingStep()) {
+              <div class="mt-5 pt-5 border-t border-gray-100 flex flex-col items-start gap-2" (click)="$event.stopPropagation()">
+                <button
+                  (click)="completeOnboarding()"
+                  [disabled]="!canComplete()"
+                  class="px-6 py-2.5 rounded-xl text-white font-semibold text-sm transition-all"
+                  [style.background-color]="canComplete() ? '#00b89c' : '#d1d5db'"
+                  [style.cursor]="canComplete() ? 'pointer' : 'not-allowed'">
+                  Save &amp; Continue &rarr;
+                </button>
+                @if (!canComplete()) {
+                  <p class="text-xs text-gray-400">Select at least one primary trade to continue</p>
+                }
+              </div>
+            }
           </section>
 
           <!-- Account Settings -->

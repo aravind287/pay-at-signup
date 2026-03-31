@@ -106,6 +106,9 @@ export class CompanyProfileComponent implements OnInit {
       this.selectedPrimaryTrades.set([]);
       this.selectedSecondaryTrades.set([]);
       this.showOnboardingStep.set(true);
+      setTimeout(() => {
+        document.getElementById('trades-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 100);
     }
   }
 
