@@ -1,0 +1,545 @@
+<div class="flex h-screen bg-gray-50 overflow-hidden">
+
+  <!-- ONBOARDING STEP: TRADES & REGIONS -->
+  @if (showOnboardingStep()) {
+    <div class="fixed inset-0 z-50 bg-white overflow-y-auto flex flex-col" role="dialog" aria-modal="true" aria-labelledby="onboarding-heading" (click)="closeDropdowns()">
+
+      <!-- Top bar -->
+      <div class="flex items-center justify-between px-8 py-4 border-b border-gray-100 flex-shrink-0">
+        <div class="flex items-center gap-2.5">
+          <svg width="28" height="28" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#00b89c"/>
+            <text x="20" y="26" text-anchor="middle" fill="white" font-size="14" font-weight="bold" font-family="sans-serif">P</text>
+          </svg>
+          <span class="text-lg font-bold" style="color: #1a2e35">planHub</span>
+        </div>
+        <span class="text-sm text-gray-400">Account setup</span>
+      </div>
+
+      <!-- Content -->
+      <div class="flex-1 flex flex-col items-center px-6 py-10">
+        <div class="w-full max-w-3xl">
+
+          <!-- Header -->
+          <div class="text-center mb-10">
+            <div class="w-14 h-14 rounded-full flex items-center justify-center mx-auto mb-4" style="background-color: rgba(0,184,156,0.1)">
+              <svg class="w-7 h-7" style="color: #00b89c" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+              </svg>
+            </div>
+            <h1 id="onboarding-heading" class="text-2xl font-bold mb-2" style="color: #1a2e35">Welcome — one last step</h1>
+            <p class="text-gray-500 max-w-lg mx-auto text-sm">Select your trades so General Contractors can find you. GCs search by trade when looking for subcontractors — accurate selections mean you show up in the right projects.</p>
+          </div>
+
+          <!-- Trades dropdowns -->
+          <div class="space-y-4 mb-10" (click)="$event.stopPropagation()">
+
+            <!-- Primary Trades -->
+            <div class="relative">
+              <!-- Trigger -->
+              <button type="button"
+                class="w-full relative border rounded-lg px-4 py-3 text-left transition-colors bg-white"
+                [style.border-color]="primaryDropdownOpen() || selectedPrimaryTrades().length > 0 ? '#00b89c' : '#d1d5db'"
+                (click)="togglePrimaryDropdown()"
+                [attr.aria-expanded]="primaryDropdownOpen()"
+                aria-haspopup="listbox">
+                <span class="absolute -top-2 left-3 bg-white px-1 text-xs font-medium transition-colors"
+                  [style.color]="primaryDropdownOpen() || selectedPrimaryTrades().length > 0 ? '#00b89c' : '#9ca3af'">
+                  Primary trades ({{ selectedPrimaryTrades().length }}) <span class="text-red-500">*</span>
+                </span>
+                <span class="text-sm" [class.text-gray-400]="selectedPrimaryTrades().length === 0" [class.text-gray-700]="selectedPrimaryTrades().length > 0">
+                  {{ selectedPrimaryTrades().length === 0 ? 'Select trades...' : selectedPrimaryTrades().length + ' trade' + (selectedPrimaryTrades().length > 1 ? 's' : '') + ' selected' }}
+                </span>
+                <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 transition-transform"
+                  [class.rotate-180]="primaryDropdownOpen()"
+                  fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <!-- Dropdown panel -->
+              @if (primaryDropdownOpen()) {
+                <div class="absolute top-full left-0 right-0 z-20 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-64 overflow-y-auto" role="listbox" aria-multiselectable="true">
+                  @for (trade of primaryTrades; track trade) {
+                    <label class="flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors hover:bg-gray-50"
+                      [class.bg-teal-50]="selectedPrimaryTrades().includes(trade)">
+                      <input type="checkbox"
+                        [checked]="selectedPrimaryTrades().includes(trade)"
+                        (change)="toggleTrade('primary', trade)"
+                        class="w-4 h-4 rounded accent-[#00b89c] flex-shrink-0">
+                      <span class="text-sm text-gray-700">{{ trade }}</span>
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Secondary Trades -->
+            <div class="relative">
+              <!-- Trigger -->
+              <button type="button"
+                class="w-full relative border rounded-lg px-4 py-3 text-left transition-colors bg-white"
+                [style.border-color]="secondaryDropdownOpen() || selectedSecondaryTrades().length > 0 ? '#00b89c' : '#d1d5db'"
+                (click)="toggleSecondaryDropdown()"
+                [attr.aria-expanded]="secondaryDropdownOpen()"
+                aria-haspopup="listbox">
+                <span class="absolute -top-2 left-3 bg-white px-1 text-xs font-medium transition-colors"
+                  [style.color]="secondaryDropdownOpen() || selectedSecondaryTrades().length > 0 ? '#00b89c' : '#9ca3af'">
+                  Secondary trades ({{ selectedSecondaryTrades().length }})
+                  <span class="text-gray-300 font-normal ml-1">optional</span>
+                </span>
+                <span class="text-sm" [class.text-gray-400]="selectedSecondaryTrades().length === 0" [class.text-gray-700]="selectedSecondaryTrades().length > 0">
+                  {{ selectedSecondaryTrades().length === 0 ? 'Select trades...' : selectedSecondaryTrades().length + ' trade' + (selectedSecondaryTrades().length > 1 ? 's' : '') + ' selected' }}
+                </span>
+                <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 transition-transform"
+                  [class.rotate-180]="secondaryDropdownOpen()"
+                  fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              <!-- Dropdown panel -->
+              @if (secondaryDropdownOpen()) {
+                <div class="absolute top-full left-0 right-0 z-20 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-64 overflow-y-auto" role="listbox" aria-multiselectable="true">
+                  @for (trade of secondaryTrades; track trade) {
+                    <label class="flex items-center gap-3 px-4 py-2.5 cursor-pointer transition-colors hover:bg-gray-50"
+                      [class.bg-teal-50]="selectedSecondaryTrades().includes(trade)">
+                      <input type="checkbox"
+                        [checked]="selectedSecondaryTrades().includes(trade)"
+                        (change)="toggleTrade('secondary', trade)"
+                        class="w-4 h-4 rounded accent-[#00b89c] flex-shrink-0">
+                      <span class="text-sm text-gray-700">{{ trade }}</span>
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+
+          </div>
+
+          <!-- CTA -->
+          <div class="flex flex-col items-center gap-2">
+            <button
+              (click)="completeOnboarding()"
+              [disabled]="!canComplete()"
+              class="w-full max-w-sm py-3.5 rounded-xl text-white font-semibold text-sm transition-all"
+              [style.background-color]="canComplete() ? '#00b89c' : '#d1d5db'"
+              [style.cursor]="canComplete() ? 'pointer' : 'not-allowed'">
+              Save &amp; Continue to Profile &rarr;
+            </button>
+            @if (!canComplete()) {
+              <p class="text-xs text-gray-400">Select at least one primary trade to continue</p>
+            }
+          </div>
+
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- SIDEBAR -->
+  <aside class="flex flex-col w-64 flex-shrink-0" style="background-color: #1a2e35" aria-label="Main navigation">
+    <!-- Logo -->
+    <div class="flex items-center gap-3 px-6 py-5 border-b border-white/10">
+      <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#00b89c"/>
+        <text x="20" y="26" text-anchor="middle" fill="white" font-size="14" font-weight="bold" font-family="sans-serif">P</text>
+      </svg>
+      <span class="text-white text-xl font-bold">planHub</span>
+    </div>
+
+    <!-- Nav -->
+    <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+      @for (item of navItems; track item.id) {
+        <a href="#"
+          class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
+          [class.text-white]="item.id === 'company-profile'"
+          [class.bg-white/10]="item.id === 'company-profile'"
+          [class.text-gray-400]="item.id !== 'company-profile'"
+          [attr.aria-current]="item.id === 'company-profile' ? 'page' : null"
+          (click)="$event.preventDefault()">
+          <span class="w-5 h-5 flex-shrink-0" aria-hidden="true">
+            @switch (item.icon) {
+              @case ('grid') {
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              }
+              @case ('users') {
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              }
+              @case ('search') {
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              }
+              @case ('clipboard') {
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+              }
+              @case ('ruler') {
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3"/></svg>
+              }
+              @case ('briefcase') {
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              }
+              @case ('users-group') {
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              }
+              @case ('building') {
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+              }
+            }
+          </span>
+          {{ item.label }}
+        </a>
+      }
+    </nav>
+
+    <!-- User at bottom -->
+    <div class="px-4 py-4 border-t border-white/10">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white flex-shrink-0" style="background-color: #00b89c" aria-hidden="true">JS</div>
+        <div class="flex-1 min-w-0">
+          <p class="text-white text-sm font-medium truncate">John Smith</p>
+          <p class="text-gray-400 text-xs truncate">ABC Construction</p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+
+    <!-- TOP BAR -->
+    <header class="bg-white border-b border-gray-200 flex items-center justify-between px-6 py-3 flex-shrink-0">
+      <div>
+        <p class="text-xs text-gray-400">Settings</p>
+        <h1 class="text-lg font-bold" style="color: #1a2e35">Company Profile</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <button class="text-gray-500 hover:text-gray-700 px-3 py-2 rounded-lg hover:bg-gray-100 text-sm font-medium">Support</button>
+        <button class="relative text-gray-500 hover:text-gray-700 p-2 rounded-lg hover:bg-gray-100" aria-label="Messages">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+          <span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" aria-label="Unread messages"></span>
+        </button>
+        <button class="relative text-gray-500 hover:text-gray-700 p-2 rounded-lg hover:bg-gray-100" aria-label="Notifications">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        </button>
+        <span class="px-3 py-1 rounded-full text-xs font-bold text-white" style="background-color: #00b89c">50 Miles</span>
+        <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold text-white" style="background-color: #1a2e35" aria-hidden="true">JS</div>
+      </div>
+    </header>
+
+    <!-- TABS -->
+    <div class="bg-white border-b border-gray-200 px-6 flex-shrink-0" role="tablist" aria-label="Profile sections">
+      <div class="flex gap-0">
+        @for (tab of tabs; track tab.id) {
+          <button
+            role="tab"
+            [attr.aria-selected]="activeTab() === tab.id"
+            [attr.aria-controls]="tab.id + '-panel'"
+            [id]="tab.id + '-tab'"
+            (click)="setTab(tab.id)"
+            class="px-5 py-3.5 text-sm font-medium border-b-2 transition-colors"
+            [class.border-transparent]="activeTab() !== tab.id"
+            [class.text-gray-500]="activeTab() !== tab.id"
+            [style.border-bottom-color]="activeTab() === tab.id ? '#00b89c' : 'transparent'"
+            [style.color]="activeTab() === tab.id ? '#00b89c' : ''">
+            {{ tab.label }}
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- TAB CONTENT -->
+    <div class="flex-1 overflow-y-auto p-6">
+
+      <!-- PUBLIC PROFILE TAB -->
+      @if (activeTab() === 'public-profile') {
+        <div id="public-profile-panel" role="tabpanel" aria-labelledby="public-profile-tab" class="max-w-3xl space-y-8">
+
+          <!-- Basic Information -->
+          <section class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h2 class="text-base font-bold mb-1" style="color: #1a2e35">Public Profile</h2>
+            <p class="text-sm text-gray-500 mb-5">A complete and up-to-date profile increases your company's visibility.</p>
+            <h3 class="text-sm font-semibold text-gray-700 mb-4">Basic Information</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Left: Logos -->
+              <div class="space-y-5">
+                <!-- Primary Logo -->
+                <div>
+                  <p class="block text-sm font-medium text-gray-700 mb-1" id="primary-logo-label">Primary Logo</p>
+                  <p class="text-xs text-gray-400 mb-2">This logo should look good as a square, and at smaller sizes. We recommend using an image that is 200×200px. Accepted formats: .png and .jpg.</p>
+                  <div class="border-2 border-dashed border-gray-200 rounded-xl p-5 text-center hover:border-gray-300 transition-colors cursor-pointer" role="button" tabindex="0" aria-labelledby="primary-logo-label">
+                    <svg class="w-6 h-6 text-gray-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <p class="text-sm text-gray-500">Drag and drop here or <span style="color: #00b89c" class="font-medium">Browse</span></p>
+                  </div>
+                </div>
+                <!-- Banner Logo -->
+                <div>
+                  <p class="block text-sm font-medium text-gray-700 mb-1" id="banner-logo-label">Banner Logo</p>
+                  <p class="text-xs text-gray-400 mb-2">This logo should look good as a rectangle, and at larger widths. We recommend using an image that is 350px×150px. Accepted formats: .png and .jpg.</p>
+                  <div class="border-2 border-dashed border-gray-200 rounded-xl p-5 text-center hover:border-gray-300 transition-colors cursor-pointer" role="button" tabindex="0" aria-labelledby="banner-logo-label">
+                    <svg class="w-6 h-6 text-gray-400 mx-auto mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    <p class="text-sm text-gray-500">Drag and drop here or <span style="color: #00b89c" class="font-medium">Browse</span></p>
+                  </div>
+                </div>
+              </div>
+              <!-- Right: Company fields -->
+              <div class="space-y-4">
+                <div>
+                  <label for="companyType" class="block text-sm font-medium text-gray-700 mb-1">Company Type</label>
+                  <select id="companyType" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] bg-white">
+                    <option value="">Select type...</option>
+                    @for (t of companyTypes; track t) { <option>{{ t }}</option> }
+                  </select>
+                </div>
+                <div>
+                  <label for="companyName" class="block text-sm font-medium text-gray-700 mb-1">Company Name <span aria-hidden="true">*</span></label>
+                  <input id="companyName" type="text" value="ABC Construction" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+                </div>
+                <div>
+                  <label for="description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                  <textarea id="description" rows="3" placeholder="Describe your company..." class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] resize-none"></textarea>
+                </div>
+                <div>
+                  <label for="website" class="block text-sm font-medium text-gray-700 mb-1">Company website (optional)</label>
+                  <input id="website" type="url" placeholder="https://yourcompany.com" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+                </div>
+              </div>
+            </div>
+            <!-- Badges -->
+            <div class="mt-6">
+              <p class="text-sm font-medium text-gray-700 mb-3">Badges</p>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #f59e0b" aria-label="Gold badge">
+                  <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
+                </div>
+                <div class="w-10 h-10 rounded-full flex items-center justify-center bg-gray-400" aria-label="Verified badge">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                </div>
+                <div class="w-10 h-10 rounded-full flex items-center justify-center" style="background-color: #3b82f6" aria-label="Premier badge">
+                  <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Address -->
+          <section class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h2 class="text-base font-bold mb-5" style="color: #1a2e35">Address</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="streetAddress" class="block text-sm font-medium text-gray-700 mb-1">Address <span aria-hidden="true">*</span></label>
+                <input id="streetAddress" type="text" placeholder="123 Palm Beach Dr" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+              </div>
+              <div>
+                <label for="state" class="block text-sm font-medium text-gray-700 mb-1">State <span aria-hidden="true">*</span></label>
+                <select id="state" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] bg-white">
+                  <option value="">Select state...</option>
+                  @for (s of usStates; track s) { <option>{{ s }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="city" class="block text-sm font-medium text-gray-700 mb-1">City <span aria-hidden="true">*</span></label>
+                <input id="city" type="text" placeholder="Panama City Beach" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+              </div>
+              <div>
+                <label for="zipCode" class="block text-sm font-medium text-gray-700 mb-1">Zip Code <span aria-hidden="true">*</span></label>
+                <input id="zipCode" type="text" placeholder="32413" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+              </div>
+            </div>
+          </section>
+
+          <!-- Business Profile -->
+          <section class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h2 class="text-base font-bold mb-1" style="color: #1a2e35">Business Profile</h2>
+            <p class="text-sm text-gray-500 mb-5">Share additional details about your team and business.</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="companySize" class="block text-sm font-medium text-gray-700 mb-1">Company Size</label>
+                <select id="companySize" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] bg-white">
+                  <option value="">Select size...</option>
+                  @for (s of companySizes; track s) { <option>{{ s }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="sector" class="block text-sm font-medium text-gray-700 mb-1">Construction Sector</label>
+                <select id="sector" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] bg-white">
+                  <option value="">Select sector...</option>
+                  @for (s of sectors; track s) { <option>{{ s }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="revenue" class="block text-sm font-medium text-gray-700 mb-1">Company Revenue</label>
+                <select id="revenue" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] bg-white">
+                  <option value="">Select revenue...</option>
+                  @for (r of revenues; track r) { <option>{{ r }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="buildingUse" class="block text-sm font-medium text-gray-700 mb-1">Project Building Use</label>
+                <select id="buildingUse" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] bg-white">
+                  <option value="">Select use...</option>
+                  @for (u of buildingUses; track u) { <option>{{ u }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="projectSize" class="block text-sm font-medium text-gray-700 mb-1">Average Project Size</label>
+                <select id="projectSize" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] bg-white">
+                  <option value="">Select size...</option>
+                  @for (s of projectSizes; track s) { <option>{{ s }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="projectType" class="block text-sm font-medium text-gray-700 mb-1">Project Types</label>
+                <select id="projectType" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c] bg-white">
+                  <option value="">Select type...</option>
+                  @for (t of projectTypes; track t) { <option>{{ t }}</option> }
+                </select>
+              </div>
+              <div>
+                <label for="foundedYear" class="block text-sm font-medium text-gray-700 mb-1">Year Business was Founded</label>
+                <input id="foundedYear" type="number" placeholder="2010" min="1900" max="2026" class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+              </div>
+            </div>
+          </section>
+
+          <!-- Trades and Regions -->
+          <section id="trades-section" class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h2 class="text-base font-bold mb-1" style="color: #1a2e35">Trades and Regions</h2>
+            <p class="text-sm text-gray-500 mb-5">General contractors and Suppliers search by trades and regions when looking for Subcontractors. Make sure you are seen by selecting the right trades.</p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" (click)="$event.stopPropagation()">
+
+              <!-- Primary Trades -->
+              <div class="relative">
+                <button type="button"
+                  class="w-full relative border rounded-lg px-4 py-3 text-left transition-colors bg-white"
+                  [style.border-color]="primaryDropdownOpen() || selectedPrimaryTrades().length > 0 ? '#00b89c' : '#d1d5db'"
+                  (click)="togglePrimaryDropdown()"
+                  [attr.aria-expanded]="primaryDropdownOpen()">
+                  <span class="absolute -top-2 left-3 bg-white px-1 text-xs font-medium transition-colors"
+                    [style.color]="primaryDropdownOpen() || selectedPrimaryTrades().length > 0 ? '#00b89c' : '#9ca3af'">
+                    Primary trades ({{ selectedPrimaryTrades().length }}) <span class="text-red-500">*</span>
+                  </span>
+                  <span class="text-sm" [class.text-gray-400]="selectedPrimaryTrades().length === 0" [class.text-gray-700]="selectedPrimaryTrades().length > 0">
+                    {{ selectedPrimaryTrades().length === 0 ? 'Select trades...' : selectedPrimaryTrades().length + ' selected' }}
+                  </span>
+                  <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 transition-transform"
+                    [class.rotate-180]="primaryDropdownOpen()"
+                    fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+                @if (primaryDropdownOpen()) {
+                  <div class="absolute top-full left-0 right-0 z-20 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-56 overflow-y-auto">
+                    @for (trade of primaryTrades; track trade) {
+                      <label class="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 transition-colors"
+                        [class.bg-teal-50]="selectedPrimaryTrades().includes(trade)">
+                        <input type="checkbox" [checked]="selectedPrimaryTrades().includes(trade)" (change)="toggleTrade('primary', trade)" class="w-4 h-4 rounded accent-[#00b89c] flex-shrink-0">
+                        <span class="text-sm text-gray-700">{{ trade }}</span>
+                      </label>
+                    }
+                  </div>
+                }
+              </div>
+
+              <!-- States and Regions -->
+              <div class="relative">
+                <button type="button"
+                  class="w-full relative border rounded-lg px-4 py-3 text-left transition-colors bg-white"
+                  [style.border-color]="selectedRegions().length > 0 ? '#00b89c' : '#d1d5db'"
+                  (click)="$event.stopPropagation()">
+                  <span class="absolute -top-2 left-3 bg-white px-1 text-xs font-medium transition-colors"
+                    [style.color]="selectedRegions().length > 0 ? '#00b89c' : '#9ca3af'">
+                    States and regions ({{ selectedRegions().length }}) <span class="text-red-500">*</span>
+                  </span>
+                  <span class="text-sm text-gray-400">Select regions...</span>
+                  <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Secondary Trades -->
+            <div class="relative" (click)="$event.stopPropagation()">
+              <button type="button"
+                class="w-full relative border rounded-lg px-4 py-3 text-left transition-colors bg-white"
+                [style.border-color]="secondaryDropdownOpen() || selectedSecondaryTrades().length > 0 ? '#00b89c' : '#d1d5db'"
+                (click)="toggleSecondaryDropdown()"
+                [attr.aria-expanded]="secondaryDropdownOpen()">
+                <span class="absolute -top-2 left-3 bg-white px-1 text-xs font-medium transition-colors"
+                  [style.color]="secondaryDropdownOpen() || selectedSecondaryTrades().length > 0 ? '#00b89c' : '#9ca3af'">
+                  Secondary trades ({{ selectedSecondaryTrades().length }})
+                </span>
+                <span class="text-sm" [class.text-gray-400]="selectedSecondaryTrades().length === 0" [class.text-gray-700]="selectedSecondaryTrades().length > 0">
+                  {{ selectedSecondaryTrades().length === 0 ? 'Select trades...' : selectedSecondaryTrades().length + ' selected' }}
+                </span>
+                <svg class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 transition-transform"
+                  [class.rotate-180]="secondaryDropdownOpen()"
+                  fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                </svg>
+              </button>
+              @if (secondaryDropdownOpen()) {
+                <div class="absolute top-full left-0 right-0 z-20 bg-white border border-gray-200 rounded-lg shadow-lg mt-1 max-h-56 overflow-y-auto">
+                  @for (trade of secondaryTrades; track trade) {
+                    <label class="flex items-center gap-3 px-4 py-2.5 cursor-pointer hover:bg-gray-50 transition-colors"
+                      [class.bg-teal-50]="selectedSecondaryTrades().includes(trade)">
+                      <input type="checkbox" [checked]="selectedSecondaryTrades().includes(trade)" (change)="toggleTrade('secondary', trade)" class="w-4 h-4 rounded accent-[#00b89c] flex-shrink-0">
+                      <span class="text-sm text-gray-700">{{ trade }}</span>
+                    </label>
+                  }
+                </div>
+              }
+            </div>
+          </section>
+
+          <!-- Account Settings -->
+          <section class="bg-white rounded-2xl border border-gray-200 p-6">
+            <h2 class="text-base font-bold mb-4" style="color: #1a2e35">Account Settings</h2>
+            <p class="text-sm text-gray-500 mb-3">Looking for your Account Settings? Adjust your email notifications and account level settings on the My Account page.</p>
+            <a href="#" class="text-sm font-medium" style="color: #00b89c" (click)="$event.preventDefault()">Go to Account Settings &rsaquo;</a>
+          </section>
+
+          <!-- Save Button -->
+          <div class="flex justify-end gap-3">
+            <button type="button" class="px-6 py-2.5 rounded-xl border-2 border-gray-200 text-gray-600 font-semibold text-sm hover:bg-gray-50 transition-colors">
+              Cancel
+            </button>
+            <button type="button" class="px-6 py-2.5 rounded-xl text-white font-semibold text-sm transition-opacity hover:opacity-90" style="background-color: #00b89c">
+              Save Changes
+            </button>
+          </div>
+
+        </div>
+      }
+
+      @if (activeTab() === 'prequalification') {
+        <div id="prequalification-panel" role="tabpanel" aria-labelledby="prequalification-tab" class="bg-white rounded-2xl border border-gray-200 p-8 max-w-3xl text-center">
+          <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <p class="text-gray-500">Prequalification form coming soon.</p>
+        </div>
+      }
+
+      @if (activeTab() === 'subscription') {
+        <div id="subscription-panel" role="tabpanel" aria-labelledby="subscription-tab" class="bg-white rounded-2xl border border-gray-200 p-8 max-w-3xl">
+          <h2 class="text-base font-bold mb-4" style="color: #1a2e35">Current Plan</h2>
+          <div class="flex items-center gap-4 p-4 rounded-xl" style="background-color: rgba(0,184,156,0.05); border: 1px solid rgba(0,184,156,0.2)">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0" style="background-color: #00b89c">
+              <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            </div>
+            <div>
+              <p class="font-bold" style="color: #1a2e35">50 Miles Plan</p>
+              <p class="text-sm text-gray-500">$2,099/yr &bull; Renews March 13, 2027</p>
+            </div>
+          </div>
+        </div>
+      }
+
+      @if (activeTab() === 'documents') {
+        <div id="documents-panel" role="tabpanel" aria-labelledby="documents-tab" class="bg-white rounded-2xl border border-gray-200 p-8 max-w-3xl text-center">
+          <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+          <p class="text-gray-500">No documents uploaded yet.</p>
+        </div>
+      }
+
+    </div>
+  </div>
+</div>

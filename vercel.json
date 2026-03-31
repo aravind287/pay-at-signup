@@ -1,0 +1,5 @@
+{
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/pay-at-signup/browser",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

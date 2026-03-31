@@ -1,0 +1,205 @@
+<div class="min-h-screen flex">
+  <!-- LEFT PANEL -->
+  <div class="hidden lg:flex lg:w-5/12 flex-col" style="background-color: #1a2e35">
+    <div class="flex flex-col h-full p-10">
+      <!-- Logo -->
+      <div class="flex items-center gap-3 mb-12">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#00b89c"/>
+          <text x="20" y="26" text-anchor="middle" fill="white" font-size="14" font-weight="bold" font-family="sans-serif">P</text>
+        </svg>
+        <span class="text-white text-2xl font-bold tracking-tight">planHub</span>
+      </div>
+
+      <!-- Headline -->
+      <div class="flex-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold mb-6" style="background-color: rgba(0,184,156,0.2); color: #00b89c">
+          Your Network Just Invited You to Join
+        </div>
+        <h1 class="text-white text-4xl font-bold leading-tight mb-4">
+          The simplified platform for Subcontractors
+        </h1>
+        <p class="text-lg font-semibold mb-1" style="color: #00b89c">Plans from $175/month paid annually.</p>
+        <p class="text-gray-300 text-sm mb-8">Starting at $2,099/yr for the first year.</p>
+
+        <!-- Benefits -->
+        <ul class="space-y-4 mb-10">
+          @for (item of benefits; track item) {
+            <li class="flex items-start gap-3">
+              <svg class="w-5 h-5 mt-0.5 flex-shrink-0" style="color: #00b89c" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"/>
+              </svg>
+              <span class="text-gray-300 text-sm">{{ item }}</span>
+            </li>
+          }
+        </ul>
+
+        <!-- Sign in link -->
+        <p class="text-gray-400 text-sm">
+          Already part of our network?
+          <a href="#" class="font-semibold" style="color: #00b89c">Sign in &rarr;</a>
+        </p>
+      </div>
+
+      <!-- Testimonials -->
+      <div class="border-t border-gray-700 pt-8 space-y-4">
+        <p class="text-gray-400 text-xs uppercase tracking-wider font-semibold">From our customers</p>
+        @for (t of testimonials; track t.author) {
+          <div class="rounded-xl p-4" style="background-color: rgba(255,255,255,0.05)">
+            <p class="text-gray-300 text-sm italic mb-2">"{{ t.text }}"</p>
+            <p class="text-gray-500 text-xs">&mdash; {{ t.author }}</p>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="flex-1 bg-white overflow-y-auto">
+    <div class="max-w-xl mx-auto px-6 py-10">
+      <!-- Mobile Logo -->
+      <div class="flex lg:hidden items-center gap-3 mb-8">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#00b89c"/>
+          <text x="20" y="26" text-anchor="middle" fill="white" font-size="14" font-weight="bold" font-family="sans-serif">P</text>
+        </svg>
+        <span class="text-2xl font-bold" style="color: #1a2e35">planHub</span>
+      </div>
+
+      <h2 class="text-2xl font-bold mb-1" style="color: #1a2e35">Create your account</h2>
+      <p class="text-gray-500 text-sm mb-8">Start your subcontractor network today</p>
+
+      <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <!-- Personal Info -->
+        <div class="space-y-4 mb-6">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fullName" class="block text-sm font-medium text-gray-700 mb-1">Full Name <span aria-hidden="true">*</span></label>
+              <input id="fullName" formControlName="fullName" type="text" placeholder="John Smith" autocomplete="name"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+            </div>
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email <span aria-hidden="true">*</span></label>
+              <input id="email" formControlName="email" type="email" placeholder="john@company.com" autocomplete="email"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone <span aria-hidden="true">*</span></label>
+              <input id="phone" formControlName="phone" type="tel" placeholder="(555) 000-0000" autocomplete="tel"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+            </div>
+            <div>
+              <label for="businessName" class="block text-sm font-medium text-gray-700 mb-1">Business Name <span aria-hidden="true">*</span></label>
+              <input id="businessName" formControlName="businessName" type="text" placeholder="ABC Construction" autocomplete="organization"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+            </div>
+          </div>
+          <div>
+            <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Business Address <span aria-hidden="true">*</span></label>
+            <input id="address" formControlName="address" type="text" placeholder="123 Main St, City, State, ZIP" autocomplete="street-address"
+              class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div>
+            <label for="password" class="block text-sm font-medium text-gray-700 mb-1">Password <span aria-hidden="true">*</span></label>
+            <input id="password" formControlName="password" type="password" placeholder="Min 8 characters" autocomplete="new-password"
+              class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+          </div>
+          <div>
+            <label for="confirmPassword" class="block text-sm font-medium text-gray-700 mb-1">Confirm Password <span aria-hidden="true">*</span></label>
+            <input id="confirmPassword" formControlName="confirmPassword" type="password" placeholder="Re-enter password" autocomplete="new-password"
+              class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+          </div>
+        </div>
+
+        <!-- Plan Selection -->
+        <fieldset class="mb-6">
+          <legend class="text-sm font-semibold text-gray-700 mb-3">Select Your Plan</legend>
+          <div class="grid grid-cols-3 gap-3">
+            @for (plan of plans; track plan.id) {
+              <button type="button" (click)="selectPlan(plan.id)"
+                class="relative rounded-xl border-2 p-4 text-center cursor-pointer transition-all"
+                [class.border-teal-500]="selectedPlan() === plan.id"
+                [class.bg-teal-50]="selectedPlan() === plan.id"
+                [class.border-gray-200]="selectedPlan() !== plan.id"
+                [attr.aria-pressed]="selectedPlan() === plan.id">
+                @if (selectedPlan() === plan.id) {
+                  <span class="absolute -top-2 left-1/2 -translate-x-1/2 text-xs px-2 py-0.5 rounded-full text-white font-semibold" style="background-color: #00b89c">Selected</span>
+                }
+                <p class="font-bold text-sm" style="color: #1a2e35">{{ plan.label }}</p>
+                <p class="text-lg font-bold mt-1" style="color: #00b89c">{{ plan.price }}</p>
+                <p class="text-xs text-gray-400">{{ plan.monthly }}</p>
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        <!-- Payment -->
+        <div class="rounded-xl border border-gray-200 p-5 mb-6">
+          <h3 class="text-sm font-semibold text-gray-700 mb-4 flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+            </svg>
+            Payment Details
+          </h3>
+          <div class="space-y-4">
+            <!-- Coupon Code -->
+            <div>
+              @if (couponFromUrl()) {
+                <div class="flex items-center gap-2 px-4 py-2.5 rounded-lg border" style="border-color: #00b89c; background-color: rgba(0,184,156,0.05)" role="status">
+                  <svg class="w-4 h-4 flex-shrink-0" style="color: #00b89c" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5 5a3 3 0 015-2.236A3 3 0 0114.83 6H16a2 2 0 110 4h-5V9a1 1 0 10-2 0v1H4a2 2 0 110-4h1.17C5.06 5.687 5 5.35 5 5zm4 1V5a1 1 0 10-1 1h1zm3 0a1 1 0 10-1-1v1h1z"/>
+                  </svg>
+                  <span class="text-sm font-medium" style="color: #1a2e35">Coupon applied: <strong>{{ couponFromUrl() }}</strong></span>
+                </div>
+              }
+              @if (showManualCoupon()) {
+                <div>
+                  <label for="couponCode" class="block text-sm font-medium text-gray-700 mb-1">Coupon Code</label>
+                  <input id="couponCode" formControlName="couponCode" type="text" placeholder="Enter coupon code (optional)"
+                    class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+                </div>
+              }
+            </div>
+            <div>
+              <label for="cardNumber" class="block text-sm font-medium text-gray-700 mb-1">Card Number <span aria-hidden="true">*</span></label>
+              <input id="cardNumber" formControlName="cardNumber" type="text" placeholder="1234 5678 9012 3456" autocomplete="cc-number"
+                class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label for="expiry" class="block text-sm font-medium text-gray-700 mb-1">Expiry (MM/YY) <span aria-hidden="true">*</span></label>
+                <input id="expiry" formControlName="expiry" type="text" placeholder="MM/YY" autocomplete="cc-exp"
+                  class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+              </div>
+              <div>
+                <label for="cvv" class="block text-sm font-medium text-gray-700 mb-1">CVV <span aria-hidden="true">*</span></label>
+                <input id="cvv" formControlName="cvv" type="text" placeholder="123" autocomplete="cc-csc"
+                  class="w-full px-4 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#00b89c]">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit"
+          class="w-full py-3.5 rounded-xl text-white font-semibold text-sm transition-opacity hover:opacity-90"
+          style="background-color: #00b89c">
+          Confirm Payment &amp; Sign Up
+        </button>
+
+        <p class="text-xs text-gray-400 text-center mt-4">
+          By creating an account, you agree to PlanHub's
+          <a href="#" class="underline">Terms of Service</a> and
+          <a href="#" class="underline">Privacy Policy</a>.
+          Your card will be charged annually.
+        </p>
+      </form>
+    </div>
+  </div>
+</div>
